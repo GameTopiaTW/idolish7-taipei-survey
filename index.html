@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>台北公演 来場者アンケート／台北演唱會 觀眾問卷</title>
+  <link rel="preconnect" href="https://googleapis.com">
+  <link rel="preconnect" href="https://gstatic.com" crossorigin>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <style>
+    :root {
+      --bg-deep: #05091a;
+      --bg-mid: #0d193d;
+      --card-bg: rgba(15, 25, 58, 0.78);
+      --border-glow: rgba(135, 185, 255, 0.35);
+      --accent-gold: #f5d78e;
+      --accent-blue: #58a6ff;
+      --text-main: #f4f7ff;
+      --text-sub: #b8c7e8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Noto Sans TC', 'Noto Sans JP', sans-serif;
+      background: radial-gradient(ellipse at top, #15285c 0%, var(--bg-mid) 45%, var(--bg-deep) 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+      line-height: 1.65;
+    }
+
+    #starfield {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 28px 16px 60px;
+    }
+
+    .header-banner {
+      text-align: center;
+      margin-bottom: 24px;
+      padding: 20px 16px;
+      background: linear-gradient(180deg, rgba(28, 49, 107, 0.65) 0%, rgba(11, 20, 48, 0.4) 100%);
+      border: 1px solid var(--border-glow);
+      border-radius: 16px;
+      box-shadow: 0 0 25px rgba(88, 166, 255, 0.18);
+      backdrop-filter: blur(8px);
+    }
+
+    .tour-tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      letter-spacing: 0.15em;
+      color: var(--accent-gold);
+      border: 1px solid rgba(245, 215, 142, 0.5);
+      padding: 3px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .header-banner h1 {
+      font-size: 1.3rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-shadow: 0 0 12px rgba(135, 185, 255, 0.5);
+    }
+
+    .progress-wrap {
+      margin-top: 14px;
+      display: none;
+    }
+    .progress-bar-bg {
+      width: 100%;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #58a6ff, #f5d78e);
+      transition: width 0.4s ease;
+    }
+    .progress-text {
+      font-size: 0.8rem;
+      color: var(--accent-gold);
+      margin-top: 6px;
+      text-align: right;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-glow);
+      border-radius: 16px;
+      padding: 24px 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(10px);
+      animation: fadeIn 0.4s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .notice-box {
+      background: rgba(7, 13, 33, 0.65);
+      border-left: 3px solid var(--accent-gold);
+      padding: 14px 16px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      color: var(--text-sub);
+      margin-bottom: 22px;
+    }
+    .notice-box p + p {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed rgba(255, 255, 255, 0.15);
+    }
+
+    .question-block {
+      margin-bottom: 26px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .question-block:last-of-type {
+      border-bottom: none;
+      margin-bottom: 10px;
+    }
+
+    .q-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: #ffffff;
+    }
+    .q-badge {
+      display: inline-block;
+      background: rgba(88, 166, 255, 0.22);
+      color: var(--accent-gold);
+      font-size: 0.78rem;
+      padding: 1px 8px;
+      border-radius: 6px;
+      margin-right: 6px;
+      vertical-align: middle;
+    }
+    .q-desc {
+      font-size: 0.85rem;
+      color: var(--text-sub);
+      margin-bottom: 12px;
+    }
+
+    .option-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .option-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 13px 15px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(135, 185, 255, 0.22);
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .option-item:hover {
+      background: rgba(88, 166, 255, 0.15);
+      border-color: var(--accent-blue);
+    }
+    .option-item input[type="radio"] {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 20px;
+      height: 20px;
+      min-width: 20px;
+      border: 2px solid var(--accent-blue);
+      border-radius: 50%;
+      margin-top: 2px;
+      position: relative;
+      cursor: pointer;
+    }
+    .option-item input[type="radio"]:checked {
+      border-color: var(--accent-gold);
+      background: rgba(245, 215, 142, 0.2);
+    }
+    .option-item input[type="radio"]:checked::after {
+      content: "";
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      background: var(--accent-gold);
+      box-shadow: 0 0 8px var(--accent-gold);
+    }
+    .option-item.selected {
+      background: rgba(245, 215, 142, 0.14);
+      border-color: var(--accent-gold);
+    }
+    .option-text {
+      font-size: 0.96rem;
+      color: var(--text-main);
+      word-break: break-word;
+    }
+
+    .error-msg {
+      color: #ff7b7b;
+      font-size: 0.85rem;
+      margin-top: 8px;
+      display: none;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 12px;
+      margin-top: 24px;
+    }
+    .btn {
+      flex: 1;
+      padding: 14px 20px;
+      border: none;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      text-align: center;
+      text-decoration: none;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #4b8df8 0%, #2a5cc7 100%);
+      color: #fff;
+      box-shadow: 0 4px 15px rgba(75, 141, 248, 0.4);
+    }
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(75, 141, 248, 0.6);
+    }
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--text-sub);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      flex: 0.45;
+    }
+    .btn-gold {
+      display: inline-block;
+      width: 100%;
+      background: linear-gradient(135deg, #f5d78e 0%, #d4a644 100%);
+      color: #101830;
+      box-shadow: 0 4px 20px rgba(245, 215, 142, 0.4);
+      margin-top: 16px;
+    }
+    .btn-gold:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .complete-box {
+      text-align: center;
+    }
+    .wallpaper-preview {
+      margin: 20px auto;
+      max-width: 280px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 2px solid var(--accent-gold);
+      box-shadow: 0 0 25px rgba(245, 215, 142, 0.35);
+    }
+    .wallpaper-preview img {
+      width: 100%;
+      display: block;
+    }
+    .save-hint {
+      font-size: 0.82rem;
+      color: var(--text-sub);
+      margin-top: 10px;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+<canvas id="starfield"></canvas>
+
+<div class="container">
+  <div class="header-banner">
+    <div class="tour-tag">IDOLiSH7 VISIBLIVE TOUR "4WARD JOURNEY" in TAIPEI</div>
+    <h1 id="main-title">台北公演 来場者アンケート<br>台北演唱會 觀眾問卷</h1>
+    <div class="progress-wrap" id="progress-wrap">
+      <div class="progress-bar-bg"><div class="progress-bar-fill" id="progress-fill"></div></div>
+      <div class="progress-text" id="progress-text">1 / 3</div>
+    </div>
+  </div>
+
+  <!-- 區段 1：告知文與語言選擇 -->
+  <div class="card" id="step-lang">
+    <div class="notice-box">
+      <p>本アンケートは、Bandai Namco Entertainment Inc.が今後の参考とするために実施します。回答は任意で、統計的な集計にのみ利用します。<br>同意された方は次へおすすみください。</p>
+      <p>本問卷由 Bandai Namco Entertainment Inc. 實施，作為今後的參考。是否回答由您自行決定，回答內容僅用於統計彙整。<br>若您同意，請按「下一頁」繼續。</p>
+    </div>
+
+    <div class="question-block">
+      <div class="q-title">請選擇語言（言語を選択してください） <span style="color:#ff7b7b">*</span></div>
+      <div class="option-list" id="lang-options">
+        <label class="option-item">
+          <input type="radio" name="lang" value="日本語">
+          <span class="option-text">日本語</span>
+        </label>
+        <label class="option-item">
+          <input type="radio" name="lang" value="繁體中文">
+          <span class="option-text">繁體中文</span>
+        </label>
+      </div>
+      <div class="error-msg" id="lang-error">請選擇語言 / 言語を選択してください</div>
+    </div>
+
+    <div class="btn-group">
+      <button type="button" class="btn btn-primary" onclick="startSurvey()">下一頁 / 次へ</button>
+    </div>
+  </div>
+
+  <!-- 問卷動態渲染區 -->
+  <div class="card hidden" id="step-questions">
+    <div id="questions-container"></div>
+    <div class="btn-group">
+      <button type="button" class="btn btn-secondary" id="btn-prev" onclick="prevStep()">返回</button>
+      <button type="button" class="btn btn-primary" id="btn-next" onclick="nextStep()">下一頁</button>
+    </div>
+  </div>
+
+  <!-- 完成與下載桌布頁 -->
+  <div class="card hidden complete-box" id="step-complete">
+    <h2 id="complete-title" style="color: var(--accent-gold); margin-bottom: 8px;"></h2>
+    <p id="complete-desc" style="color: var(--text-sub); font-size: 0.95rem;"></p>
+
+    <div class="wallpaper-preview">
+      <img id="wallpaper-img" src="" alt="Commemorative Wallpaper">
+    </div>
+
+    <button type="button" class="btn btn-gold" id="btn-download" onclick="downloadWallpaper()">下載紀念桌布</button>
+    <p class="save-hint" id="save-hint"></p>
+  </div>
+</div>
+
+<script>
+  // ==========================================
+  // 【設定區】請在此替換 Google Apps Script 網址與桌布路徑
+  // ==========================================
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzzh2NP8nJZIoo4l6EzH_GjwJablhOaBVHuh-FtcpfMrz5XOUfMY1vcPu1y3X0AcHllOA/exec";
+  
+  // 1. 正式上線時，請將桌布圖片上傳到 GitHub 同資料夾，並改為 "./wallpaper.png"
+  // （目前先保留暫代圖片網址方便你測試，正式上線前務必改為 "./wallpaper.png" 才能直接觸發下載並改檔名）
+  const WALLPAPER_URL = "https://www.idolish7.com.tw/uploads/19f0adada66b3c0943296a7eb5f36fbc.png"; 
+  
+  // 2. 設定觀眾下載到手機/電腦時的預設檔案名稱
+  const DOWNLOAD_FILENAME = "2027紀念桌布.png";
+  // ==========================================
+
+  const SURVEY_DATA = {
+    "日本語": {
+      ui: {
+        prev: "戻る",
+        next: "次へ",
+        submit: "送信する",
+        submitting: "送信中...",
+        required: "※この質問は必須です",
+        completeTitle: "ご協力ありがとうございました。",
+        completeDesc: "アンケートへのご回答が完了しました。来場記念壁紙をダウンロードしてお受け取りください。",
+        downloadBtn: "記念壁紙をダウンロード",
+        saveHint: "※自動で保存されない場合は、上の画像を長押しして保存してください。"
+      },
+      pages: [
+        [
+          {
+            id: "q1", badge: "Q1",
+            title: "現在お住まいの地域を教えてください。",
+            desc: "",
+            options: ["台湾", "日本", "香港・マカオ", "その他"]
+          },
+          {
+            id: "q2", badge: "Q2",
+            title: "今回のライブ公演を最初に何で知りましたか？",
+            desc: "",
+            options: ["日本公式X", "繁体字公式Facebook", "家族・友人から", "その他SNS（ThreadsやInstagramなど）", "その他（記事など）"]
+          },
+          {
+            id: "q3", badge: "Q3",
+            title: "アイドリッシュセブンのライブを、本日の公演を除いて、どの方法で見たことがありますか？ 最も利用する方法を1つ選んでください。",
+            desc: "例：IDOLiSH7 LIVE BEYOND “Op.7”、VISIBLIVE TOURなど",
+            options: ["開催現地（ライブ会場）", "ライブビューイングや配信による視聴", "Blu-ray・DVD", "本日が初めて（これまで見たことはない）"]
+          }
+        ],
+        [
+          {
+            id: "q4", badge: "Q4",
+            title: "もし、台北でアイドリッシュセブンの現地イベントが開催されたら、参加したいですか？",
+            desc: "",
+            options: ["ぜひ参加したい", "内容・日程・場所などの条件次第で参加したい", "参加したいと思わない"]
+          },
+          {
+            id: "q5", badge: "Q5",
+            title: "アイドリッシュセブンのグループの中で、最も好きなグループを1つ選んでください。",
+            desc: "",
+            options: ["IDOLiSH7", "TRIGGER", "Re:vale", "ŹOOĻ", "MEZZO”", "特定のグループはなく、全体が好き"]
+          }
+        ],
+        [
+          {
+            id: "q6_1", badge: "Q6-1",
+            title: "アプリ「アイドリッシュセブン」繁体字版を、どのくらいプレイしていますか？",
+            desc: "",
+            options: ["毎日ログインしている", "月1〜4回程度ログインしている", "現在はプレイしていない", "プレイしたことがない"]
+          },
+          {
+            id: "q6_2", badge: "Q6-2",
+            title: "アプリ「アイドリッシュセブン」日本語版を、どのくらいプレイしていますか？",
+            desc: "",
+            options: ["毎日ログインしている", "月1〜4回程度ログインしている", "現在はプレイしていない", "プレイしたことがない"]
+          },
+          {
+            id: "q7", badge: "Q7",
+            title: "過去1年間に、「アイドリッシュセブン」のグッズを最も多く購入した（金額が最も大きい）購入先を、1つ選んでください。",
+            desc: "お支払いをした相手・場所で選んでください。",
+            options: [
+              "台湾現地の店舗・ポップアップストア・イベント会場",
+              "台湾現地のオンラインショップ（例：公式ショップ、博客來、momoなど）",
+              "日本現地の店舗・ポップアップストア・イベント会場",
+              "日本のオンラインショップ　※転送サービス利用を含む",
+              "代購業者・個人の出品者（例：Shopee・露天、中古・フリマなど）",
+              "過去1年間は購入していない"
+            ]
+          }
+        ]
+      ]
+    },
+    "繁體中文": {
+      ui: {
+        prev: "返回",
+        next: "下一頁",
+        submit: "提交問卷",
+        submitting: "資料傳送中...",
+        required: "※此題為必填項目",
+        completeTitle: "感謝您的協助。",
+        completeDesc: "問卷已成功送出！請點擊下方按鈕下載本次台北公演紀念桌布。",
+        downloadBtn: "下載紀念桌布",
+        saveHint: "※若手機未自動開始下載，請直接長按上方圖片儲存至相簿。"
+      },
+      pages: [
+        [
+          {
+            id: "q1", badge: "Q1",
+            title: "請問您目前居住的地區是？",
+            desc: "",
+            options: ["台灣", "日本", "香港・澳門", "其他"]
+          },
+          {
+            id: "q2", badge: "Q2",
+            title: "請問您最初是從哪裡得知這次的演唱會資訊？",
+            desc: "",
+            options: ["日本官方X", "繁體中文官方Facebook", "家人・朋友告知", "其他社群平台（Threads、Instagram等）", "其他（報導等）"]
+          },
+          {
+            id: "q3", badge: "Q3",
+            title: "請問您曾以什麼方式觀看過IDOLiSH7-偶像星願-的演唱會（不含今天這場演出）？請選擇您最常使用的方式。",
+            desc: "例：IDOLiSH7 LIVE BEYOND “Op.7”、VISIBLIVE TOUR 等",
+            options: ["到現場（演唱會會場）", "透過同步轉播（Live Viewing）或線上直播觀看", "Blu-ray・DVD", "今天是第一次（至今未曾觀看過）"]
+          }
+        ],
+        [
+          {
+            id: "q4", badge: "Q4",
+            title: "如果在台北舉辦IDOLiSH7-偶像星願-的現場活動，您會想參加嗎？",
+            desc: "",
+            options: ["非常想參加", "視內容、日期、地點等條件而定，會想參加", "不想參加"]
+          },
+          {
+            id: "q5", badge: "Q5",
+            title: "在IDOLiSH7-偶像星願-的團體當中，請選出您最喜歡的團體（單選）。",
+            desc: "",
+            options: ["IDOLiSH7", "TRIGGER", "Re:vale", "ŹOOĻ", "MEZZO”", "沒有特別偏好的團體，整體都喜歡"]
+          }
+        ],
+        [
+          {
+            id: "q6_1", badge: "Q6-1",
+            title: "請問您目前玩手遊IDOLiSH7-偶像星願-繁體中文版的頻率為何？",
+            desc: "",
+            options: ["每天登入", "每月登入約1～4次", "目前沒有在玩", "從未玩過"]
+          },
+          {
+            id: "q6_2", badge: "Q6-2",
+            title: "請問您目前玩手遊IDOLiSH7-偶像星願-日文版的頻率為何？",
+            desc: "",
+            options: ["每天登入", "每月登入約1～4次", "目前沒有在玩", "從未玩過"]
+          },
+          {
+            id: "q7", badge: "Q7",
+            title: "請問過去1年內，您購買最多（金額最高）IDOLiSH7-偶像星願-周邊商品的購買管道是哪一個？請選擇1項。",
+            desc: "請依「付款的對象與地點」選擇。",
+            options: [
+              "台灣當地的實體店面・快閃店・活動會場",
+              "台灣當地的線上商店（例：日本官網商店、博客來、momo、安利美特（Animate）、買動漫等）",
+              "日本當地的實體店面・快閃店・活動會場",
+              "日本的線上商店　※包含使用轉運服務的情況",
+              "代購業者・個人賣家（例：蝦皮、露天、二手商品、跳蚤市場等）",
+              "過去1年內沒有購買過"
+            ]
+          }
+        ]
+      ]
+    }
+  };
+
+  let currentLang = "";
+  let currentPageIdx = 0;
+  let answers = {};
+
+  document.addEventListener("change", (e) => {
+    if (e.target.type === "radio") {
+      const groupName = e.target.name;
+      document.querySelectorAll(`input[name="${groupName}"]`).forEach(input => {
+        input.closest(".option-item").classList.toggle("selected", input.checked);
+      });
+    }
+  });
+
+  function startSurvey() {
+    const selected = document.querySelector('input[name="lang"]:checked');
+    if (!selected) {
+      document.getElementById("lang-error").style.display = "block";
+      return;
+    }
+    document.getElementById("lang-error").style.display = "none";
+    if (currentLang !== selected.value) {
+      currentLang = selected.value;
+      answers = {};
+    }
+    currentPageIdx = 0;
+    document.getElementById("step-lang").classList.add("hidden");
+    document.getElementById("step-questions").classList.remove("hidden");
+    document.getElementById("progress-wrap").style.display = "block";
+    renderPage();
+  }
+
+  function renderPage() {
+    const langObj = SURVEY_DATA[currentLang];
+    const pageQuestions = langObj.pages[currentPageIdx];
+    const container = document.getElementById("questions-container");
+    container.innerHTML = "";
+
+    pageQuestions.forEach(q => {
+      const block = document.createElement("div");
+      block.className = "question-block";
+      block.id = `block-${q.id}`;
+
+      let descHtml = q.desc ? `<div class="q-desc">${q.desc}</div>` : "";
+      let optionsHtml = q.options.map(opt => {
+        const isChecked = answers[q.id] === opt ? "checked" : "";
+        const isSelected = answers[q.id] === opt ? "selected" : "";
+        return `
+          <label class="option-item ${isSelected}">
+            <input type="radio" name="${q.id}" value="${opt.replace(/"/g, '&quot;')}" ${isChecked}>
+            <span class="option-text">${opt}</span>
+          </label>
+        `;
+      }).join("");
+
+      block.innerHTML = `
+        <div class="q-title"><span class="q-badge">${q.badge}</span>${q.title} <span style="color:#ff7b7b">*</span></div>
+        ${descHtml}
+        <div class="option-list">${optionsHtml}</div>
+        <div class="error-msg" id="err-${q.id}">${langObj.ui.required}</div>
+      `;
+      container.appendChild(block);
+    });
+
+    document.getElementById("btn-prev").textContent = langObj.ui.prev;
+    const nextBtn = document.getElementById("btn-next");
+    nextBtn.textContent = (currentPageIdx === langObj.pages.length - 1) ? langObj.ui.submit : langObj.ui.next;
+
+    const total = langObj.pages.length;
+    const pct = Math.round(((currentPageIdx + 1) / total) * 100);
+    document.getElementById("progress-fill").style.width = `${pct}%`;
+    document.getElementById("progress-text").textContent = `${currentPageIdx + 1} / ${total}`;
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function prevStep() {
+    if (currentPageIdx > 0) {
+      saveCurrentPageAnswers();
+      currentPageIdx--;
+      renderPage();
+    } else {
+      document.getElementById("step-questions").classList.add("hidden");
+      document.getElementById("progress-wrap").style.display = "none";
+      document.getElementById("step-lang").classList.remove("hidden");
+    }
+  }
+
+  function saveCurrentPageAnswers() {
+    const pageQuestions = SURVEY_DATA[currentLang].pages[currentPageIdx];
+    pageQuestions.forEach(q => {
+      const checked = document.querySelector(`input[name="${q.id}"]:checked`);
+      if (checked) answers[q.id] = checked.value;
+    });
+  }
+
+  function nextStep() {
+    const pageQuestions = SURVEY_DATA[currentLang].pages[currentPageIdx];
+    let allValid = true;
+    let firstInvalidEl = null;
+
+    pageQuestions.forEach(q => {
+      const checked = document.querySelector(`input[name="${q.id}"]:checked`);
+      const errEl = document.getElementById(`err-${q.id}`);
+      if (!checked) {
+        allValid = false;
+        errEl.style.display = "block";
+        if (!firstInvalidEl) firstInvalidEl = document.getElementById(`block-${q.id}`);
+      } else {
+        errEl.style.display = "none";
+        answers[q.id] = checked.value;
+      }
+    });
+
+    if (!allValid) {
+      firstInvalidEl.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
+
+    if (currentPageIdx < SURVEY_DATA[currentLang].pages.length - 1) {
+      currentPageIdx++;
+      renderPage();
+    } else {
+      submitSurvey();
+    }
+  }
+
+  async function submitSurvey() {
+    const langObj = SURVEY_DATA[currentLang];
+    const nextBtn = document.getElementById("btn-next");
+    nextBtn.disabled = true;
+    nextBtn.textContent = langObj.ui.submitting;
+
+    const payload = { lang: currentLang, ...answers };
+
+    try {
+      if (SCRIPT_URL.startsWith("http")) {
+        await fetch(SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+      }
+    } catch (err) {
+      console.error("Submit error:", err);
+    }
+
+    document.getElementById("step-questions").classList.add("hidden");
+    document.getElementById("progress-wrap").style.display = "none";
+    document.getElementById("step-complete").classList.remove("hidden");
+
+    document.getElementById("complete-title").textContent = langObj.ui.completeTitle;
+    document.getElementById("complete-desc").textContent = langObj.ui.completeDesc;
+    document.getElementById("btn-download").textContent = langObj.ui.downloadBtn;
+    document.getElementById("save-hint").textContent = langObj.ui.saveHint;
+    document.getElementById("wallpaper-img").src = WALLPAPER_URL;
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  async function downloadWallpaper() {
+    const btn = document.getElementById("btn-download");
+    const originalText = btn.textContent;
+    btn.textContent = currentLang === "日本語" ? "ダウンロード中..." : "下載處理中...";
+    btn.disabled = true;
+
+    try {
+      const response = await fetch(WALLPAPER_URL);
+      if (!response.ok) throw new Error("Network response was not ok");
+      
+      const blob = await response.blob();
+      const blobUrl = URL.createObjectURL(blob);
+      
+      const link = document.createElement("a");
+      link.href = blobUrl;
+      link.download = DOWNLOAD_FILENAME;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
+    } catch (error) {
+      const fallbackLink = document.createElement("a");
+      fallbackLink.href = WALLPAPER_URL;
+      fallbackLink.download = DOWNLOAD_FILENAME;
+      fallbackLink.target = "_blank";
+      document.body.appendChild(fallbackLink);
+      fallbackLink.click();
+      document.body.removeChild(fallbackLink);
+    } finally {
+      btn.textContent = originalText;
+      btn.disabled = false;
+    }
+  }
+
+  const canvas = document.getElementById("starfield");
+  const ctx = canvas.getContext("2d");
+  let stars = [];
+
+  function resizeCanvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    initStars();
+  }
+
+  function initStars() {
+    stars = [];
+    const count = Math.floor((canvas.width * canvas.height) / 6500);
+    for (let i = 0; i < count; i++) {
+      stars.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        radius: Math.random() * 1.6 + 0.3,
+        alpha: Math.random(),
+        delta: (Math.random() * 0.02 + 0.005) * (Math.random() < 0.5 ? 1 : -1),
+        isGold: Math.random() < 0.25
+      });
+    }
+  }
+
+  function animateStars() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    stars.forEach(s => {
+      s.alpha += s.delta;
+      if (s.alpha <= 0.1 || s.alpha >= 1) s.delta *= -1;
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.radius, 0, Math.PI * 2);
+      ctx.fillStyle = s.isGold
+        ? `rgba(245, 215, 142, ${s.alpha})`
+        : `rgba(210, 232, 255, ${s.alpha})`;
+      ctx.fill();
+    });
+    requestAnimationFrame(animateStars);
+  }
+
+  window.addEventListener("resize", resizeCanvas);
+  resizeCanvas();
+  animateStars();
+</script>
+</body>
+</html>
