@@ -29,6 +29,8 @@
       overflow-x: hidden;
       position: relative;
       line-height: 1.65;
+      display: flex;
+      flex-direction: column;
     }
 
     #starfield {
@@ -42,14 +44,46 @@
     .container {
       position: relative;
       z-index: 1;
+      width: 100%;
       max-width: 640px;
       margin: 0 auto;
-      padding: 28px 16px 60px;
+      padding: 24px 16px 32px;
+      flex: 1;
+    }
+
+    /* 頂部 Banner 區塊（預留 1920x960 = 2:1 比例） */
+    .top-banner-wrap {
+      width: 100%;
+      aspect-ratio: 1920 / 960;
+      border-radius: 16px;
+      overflow: hidden;
+      margin-bottom: 18px;
+      border: 1px solid var(--border-glow);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.5), 0 0 20px rgba(88, 166, 255, 0.2);
+      background: linear-gradient(135deg, rgba(21, 40, 92, 0.8), rgba(10, 18, 45, 0.9));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+    .top-banner-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    /* 尚未放入圖片時的佔位提示（圖片載入成功後會自動隱藏） */
+    .banner-placeholder-text {
+      color: rgba(245, 215, 142, 0.55);
+      font-size: 0.85rem;
+      letter-spacing: 0.1em;
+      text-align: center;
+      padding: 12px;
     }
 
     .header-banner {
       text-align: center;
-      margin-bottom: 24px;
+      margin-bottom: 22px;
       padding: 20px 16px;
       background: linear-gradient(180deg, rgba(28, 49, 107, 0.65) 0%, rgba(11, 20, 48, 0.4) 100%);
       border: 1px solid var(--border-glow);
@@ -296,6 +330,19 @@
       color: var(--text-sub);
       margin-top: 10px;
     }
+
+    /* Footer 版權聲明 */
+    .site-footer {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      padding: 16px 16px 28px;
+      font-size: 0.72rem;
+      color: rgba(184, 199, 232, 0.65);
+      letter-spacing: 0.02em;
+      line-height: 1.5;
+    }
+
     .hidden { display: none !important; }
   </style>
 </head>
@@ -304,6 +351,14 @@
 <canvas id="starfield"></canvas>
 
 <div class="container">
+  <!-- 頂部 1920x960 Banner 預留區 -->
+  <div class="top-banner-wrap" id="banner-wrap">
+    <img id="top-banner-img" src="" alt="IDOLiSH7 VISIBLIVE TOUR 4WARD JOURNEY in TAIPEI"
+         onload="document.getElementById('banner-placeholder').style.display='none';"
+         onerror="this.style.display='none'; document.getElementById('banner-placeholder').style.display='block';">
+    <div class="banner-placeholder-text" id="banner-placeholder">BANNER AREA (1920 × 960)</div>
+  </div>
+
   <div class="header-banner">
     <div class="tour-tag">IDOLiSH7 VISIBLIVE TOUR "4WARD JOURNEY" in TAIPEI</div>
     <h1 id="main-title">台北公演 来場者アンケート<br>台北演唱會 觀眾問卷</h1>
@@ -363,18 +418,29 @@
   </div>
 </div>
 
+<!-- 頁尾版權聲明 -->
+<footer class="site-footer">
+  IDOLiSH7™&amp; ©Bandai Namco Entertainment Inc. / ©Bandai Namco Music Live Inc.
+</footer>
+
 <script>
   // ==========================================
-  // 【設定區】請在此替換 Google Apps Script 網址與桌布路徑
+  // 【設定區】請在此替換 Google Apps Script 網址與圖片路徑
   // ==========================================
-  const SCRIPT_URL = "請在這裡貼上你的_GOOGLE_APPS_SCRIPT_網頁應用程式網址";
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzzh2NP8nJZIoo4l6EzH_GjwJablhOaBVHuh-FtcpfMrz5XOUfMY1vcPu1y3X0AcHllOA/exec";
   
-  // 請將上傳到 GitHub 同資料夾的桌布檔名填入此處（例如 "./wallpaper.png"）
+  // 1. 頂部 Banner 圖片路徑（1920x960，上傳到 GitHub 同資料夾後填 "./banner.jpg" 或 "./banner.png"）
+  const BANNER_URL = "./banner.jpg";
+
+  // 2. 紀念桌布圖片路徑（上傳到 GitHub 同資料夾後填 "./wallpaper.png"）
   const WALLPAPER_URL = "./wallpaper.png"; 
   
-  // 下載到裝置時的預設檔名
-  const DOWNLOAD_FILENAME = "2027台北演唱會紀念桌布.png";
+  // 3. 下載到裝置時的預設檔名
+  const DOWNLOAD_FILENAME = "2027紀念桌布.png";
   // ==========================================
+
+  // 初始化載入頂部 Banner
+  document.getElementById("top-banner-img").src = BANNER_URL;
 
   const SURVEY_DATA = {
     "日本語": {
@@ -535,9 +601,8 @@
   let currentPageIdx = 0;
   let answers = {};
   let isSubmitting = false;
-  let cachedBlobUrl = null; // 預載的桌布記憶體快取
+  let cachedBlobUrl = null;
 
-  // 背景預先下載桌布至快取，避免最後一頁網路卡頓
   function preloadWallpaper() {
     if (cachedBlobUrl) return;
     fetch(WALLPAPER_URL)
@@ -612,7 +677,6 @@
     const isLastPage = (currentPageIdx === langObj.pages.length - 1);
     nextBtn.textContent = isLastPage ? langObj.ui.submit : langObj.ui.next;
 
-    // 進入最後一頁時，開始在背景預先載入桌布
     if (isLastPage) {
       preloadWallpaper();
     }
@@ -688,7 +752,6 @@
 
     const payload = { lang: currentLang, ...answers };
 
-    // 啟動背景傳送（keepalive 確保切換頁面或關閉視窗仍持續傳輸），最多等待 1.5 秒即跳轉完成頁，防止現場網路塞車卡住觀眾
     const postPromise = SCRIPT_URL.startsWith("http")
       ? fetch(SCRIPT_URL, {
           method: "POST",
@@ -721,7 +784,6 @@
     btn.disabled = true;
 
     try {
-      // 若背景已預載完成，直接秒速觸發下載，完全不消耗額外頻寬
       let downloadUrl = cachedBlobUrl;
       if (!downloadUrl) {
         btn.textContent = currentLang === "日本語" ? "ダウンロード中..." : "下載處理中...";
@@ -752,7 +814,6 @@
     }
   }
 
-  // 效能優化的低功耗星光動畫（避免老舊手機發熱卡頓）
   const canvas = document.getElementById("starfield");
   const ctx = canvas.getContext("2d");
   let stars = [];
