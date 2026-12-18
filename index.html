@@ -51,11 +51,11 @@
       flex: 1;
     }
 
-    /* 頂部 Banner 區塊（預留 960x180 = 5:1 橫向比例） */
+    /* 頂部 Banner 區塊（預留 W960 x H180 比例） */
     .top-banner-wrap {
       width: 100%;
       aspect-ratio: 960 / 180;
-      border-radius: 16px;
+      border-radius: 14px;
       overflow: hidden;
       margin-bottom: 18px;
       border: 1px solid var(--border-glow);
@@ -350,12 +350,12 @@
 <canvas id="starfield"></canvas>
 
 <div class="container">
-  <!-- 頂部 960x180 Banner 預留區（雙語共用） -->
+  <!-- 頂部 W960 x H180 Banner 預留區（雙語共用） -->
   <div class="top-banner-wrap" id="banner-wrap">
     <img id="top-banner-img" src="" alt="IDOLiSH7 VISIBLIVE TOUR 4WARD JOURNEY in TAIPEI"
          onload="document.getElementById('banner-placeholder').style.display='none';"
          onerror="this.style.display='none'; document.getElementById('banner-placeholder').style.display='block';">
-    <div class="banner-placeholder-text" id="banner-placeholder">BANNER AREA (960 × 360)</div>
+    <div class="banner-placeholder-text" id="banner-placeholder">BANNER AREA (W960 × H180)</div>
   </div>
 
   <div class="header-banner">
@@ -409,7 +409,7 @@
     <p id="complete-desc" style="color: var(--text-sub); font-size: 0.95rem;"></p>
 
     <div class="wallpaper-preview">
-      <img id="wallpaper-img" src="" alt="2027台北演唱會紀念桌布">
+      <img id="wallpaper-img" src="" alt="2027紀念桌布">
     </div>
 
     <button type="button" class="btn btn-gold" id="btn-download" onclick="downloadWallpaper()">下載紀念桌布</button>
@@ -428,7 +428,7 @@
   // ==========================================
   const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzzh2NP8nJZIoo4l6EzH_GjwJablhOaBVHuh-FtcpfMrz5XOUfMY1vcPu1y3X0AcHllOA/exec";
   
-  // 1. 頂部 Banner 圖片路徑（960x180，上傳到 GitHub 同資料夾後填 "./banner.jpg" 或 "./banner.png"）
+  // 1. 頂部 Banner 圖片路徑（W960 x H180，上傳到 GitHub 同資料夾後填 "./banner.jpg" 或 "./banner.png"）
   const BANNER_URL = "./banner.jpg";
 
   // 2. 紀念桌布圖片路徑（上傳到 GitHub 同資料夾後填 "./wallpaper.png"）
