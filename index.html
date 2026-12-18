@@ -51,10 +51,10 @@
       flex: 1;
     }
 
-    /* 頂部 Banner 區塊（預留 1920x960 = 2:1 比例） */
+    /* 頂部 Banner 區塊（預留 960x360 = 8:3 橫向比例） */
     .top-banner-wrap {
       width: 100%;
-      aspect-ratio: 1920 / 960;
+      aspect-ratio: 960 / 360;
       border-radius: 16px;
       overflow: hidden;
       margin-bottom: 18px;
@@ -72,7 +72,6 @@
       object-fit: cover;
       display: block;
     }
-    /* 尚未放入圖片時的佔位提示（圖片載入成功後會自動隱藏） */
     .banner-placeholder-text {
       color: rgba(245, 215, 142, 0.55);
       font-size: 0.85rem;
@@ -351,12 +350,12 @@
 <canvas id="starfield"></canvas>
 
 <div class="container">
-  <!-- 頂部 1920x960 Banner 預留區 -->
+  <!-- 頂部 960x360 Banner 預留區（雙語共用） -->
   <div class="top-banner-wrap" id="banner-wrap">
     <img id="top-banner-img" src="" alt="IDOLiSH7 VISIBLIVE TOUR 4WARD JOURNEY in TAIPEI"
          onload="document.getElementById('banner-placeholder').style.display='none';"
          onerror="this.style.display='none'; document.getElementById('banner-placeholder').style.display='block';">
-    <div class="banner-placeholder-text" id="banner-placeholder">BANNER AREA (1920 × 960)</div>
+    <div class="banner-placeholder-text" id="banner-placeholder">BANNER AREA (960 × 360)</div>
   </div>
 
   <div class="header-banner">
@@ -410,7 +409,7 @@
     <p id="complete-desc" style="color: var(--text-sub); font-size: 0.95rem;"></p>
 
     <div class="wallpaper-preview">
-      <img id="wallpaper-img" src="" alt="2027紀念桌布">
+      <img id="wallpaper-img" src="" alt="2027台北演唱會紀念桌布">
     </div>
 
     <button type="button" class="btn btn-gold" id="btn-download" onclick="downloadWallpaper()">下載紀念桌布</button>
@@ -429,14 +428,14 @@
   // ==========================================
   const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzzh2NP8nJZIoo4l6EzH_GjwJablhOaBVHuh-FtcpfMrz5XOUfMY1vcPu1y3X0AcHllOA/exec";
   
-  // 1. 頂部 Banner 圖片路徑（1920x960，上傳到 GitHub 同資料夾後填 "./banner.jpg" 或 "./banner.png"）
+  // 1. 頂部 Banner 圖片路徑（960x360，上傳到 GitHub 同資料夾後填 "./banner.jpg" 或 "./banner.png"）
   const BANNER_URL = "./banner.jpg";
 
   // 2. 紀念桌布圖片路徑（上傳到 GitHub 同資料夾後填 "./wallpaper.png"）
   const WALLPAPER_URL = "./wallpaper.png"; 
   
   // 3. 下載到裝置時的預設檔名
-  const DOWNLOAD_FILENAME = "2027紀念桌布.png";
+  const DOWNLOAD_FILENAME = "2027台北演唱會紀念桌布.png";
   // ==========================================
 
   // 初始化載入頂部 Banner
