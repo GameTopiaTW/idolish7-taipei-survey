@@ -11,7 +11,7 @@
     :root {
       --bg-deep: #05091a;
       --bg-mid: #0d193d;
-      --card-bg: rgba(15, 25, 58, 0.78);
+      --card-bg: rgba(15, 25, 58, 0.82);
       --border-glow: rgba(135, 185, 255, 0.35);
       --accent-gold: #f5d78e;
       --accent-blue: #58a6ff;
@@ -91,7 +91,7 @@
       height: 100%;
       width: 0%;
       background: linear-gradient(90deg, #58a6ff, #f5d78e);
-      transition: width 0.4s ease;
+      transition: width 0.35s ease;
     }
     .progress-text {
       font-size: 0.8rem;
@@ -107,11 +107,11 @@
       padding: 24px 20px;
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
       backdrop-filter: blur(10px);
-      animation: fadeIn 0.4s ease;
+      animation: fadeIn 0.35s ease;
     }
 
     @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(10px); }
+      from { opacity: 0; transform: translateY(8px); }
       to { opacity: 1; transform: translateY(0); }
     }
 
@@ -179,6 +179,7 @@
       border-radius: 12px;
       cursor: pointer;
       transition: all 0.2s ease;
+      -webkit-tap-highlight-color: transparent;
     }
     .option-item:hover {
       background: rgba(88, 166, 255, 0.15);
@@ -240,18 +241,15 @@
       font-size: 1rem;
       font-weight: 700;
       cursor: pointer;
-      transition: all 0.25s ease;
+      transition: all 0.2s ease;
       text-align: center;
       text-decoration: none;
+      -webkit-tap-highlight-color: transparent;
     }
     .btn-primary {
       background: linear-gradient(135deg, #4b8df8 0%, #2a5cc7 100%);
       color: #fff;
       box-shadow: 0 4px 15px rgba(75, 141, 248, 0.4);
-    }
-    .btn-primary:hover:not(:disabled) {
-      transform: translateY(-1px);
-      box-shadow: 0 6px 20px rgba(75, 141, 248, 0.6);
     }
     .btn-primary:disabled {
       opacity: 0.6;
@@ -286,6 +284,8 @@
       overflow: hidden;
       border: 2px solid var(--accent-gold);
       box-shadow: 0 0 25px rgba(245, 215, 142, 0.35);
+      min-height: 180px;
+      background: rgba(255, 255, 255, 0.04);
     }
     .wallpaper-preview img {
       width: 100%;
@@ -355,7 +355,7 @@
     <p id="complete-desc" style="color: var(--text-sub); font-size: 0.95rem;"></p>
 
     <div class="wallpaper-preview">
-      <img id="wallpaper-img" src="" alt="Commemorative Wallpaper">
+      <img id="wallpaper-img" src="" alt="2027紀念桌布">
     </div>
 
     <button type="button" class="btn btn-gold" id="btn-download" onclick="downloadWallpaper()">下載紀念桌布</button>
@@ -367,14 +367,13 @@
   // ==========================================
   // 【設定區】請在此替換 Google Apps Script 網址與桌布路徑
   // ==========================================
-  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzzh2NP8nJZIoo4l6EzH_GjwJablhOaBVHuh-FtcpfMrz5XOUfMY1vcPu1y3X0AcHllOA/exec";
+  const SCRIPT_URL = "請在這裡貼上你的_GOOGLE_APPS_SCRIPT_網頁應用程式網址";
   
-  // 1. 正式上線時，請將桌布圖片上傳到 GitHub 同資料夾，並改為 "./wallpaper.png"
-  // （目前先保留暫代圖片網址方便你測試，正式上線前務必改為 "./wallpaper.png" 才能直接觸發下載並改檔名）
+  // 請將上傳到 GitHub 同資料夾的桌布檔名填入此處（例如 "./wallpaper.png"）
   const WALLPAPER_URL = "./wallpaper.png"; 
   
-  // 2. 設定觀眾下載到手機/電腦時的預設檔案名稱
-  const DOWNLOAD_FILENAME = "2027紀念桌布.png";
+  // 下載到裝置時的預設檔名
+  const DOWNLOAD_FILENAME = "2027台北演唱會紀念桌布.png";
   // ==========================================
 
   const SURVEY_DATA = {
@@ -520,10 +519,10 @@
             desc: "請依「付款的對象與地點」選擇。",
             options: [
               "台灣當地的實體店面・快閃店・活動會場",
-              "台灣當地的線上商店（例：日本官網商店、博客來、momo、安利美特（Animate）、買動漫等）",
+              "台灣當地的線上商店（例：安利美特(animate)線上商店、博客來、momo、買動漫等）",
               "日本當地的實體店面・快閃店・活動會場",
               "日本的線上商店　※包含使用轉運服務的情況",
-              "代購業者・個人賣家（例：蝦皮、露天、二手商品、跳蚤市場等）",
+              "代購業者・個人賣家（例：蝦皮、露天、賣貨便、同好社團等）",
               "過去1年內沒有購買過"
             ]
           }
@@ -535,6 +534,19 @@
   let currentLang = "";
   let currentPageIdx = 0;
   let answers = {};
+  let isSubmitting = false;
+  let cachedBlobUrl = null; // 預載的桌布記憶體快取
+
+  // 背景預先下載桌布至快取，避免最後一頁網路卡頓
+  function preloadWallpaper() {
+    if (cachedBlobUrl) return;
+    fetch(WALLPAPER_URL)
+      .then(res => res.ok ? res.blob() : null)
+      .then(blob => {
+        if (blob) cachedBlobUrl = URL.createObjectURL(blob);
+      })
+      .catch(() => {});
+  }
 
   document.addEventListener("change", (e) => {
     if (e.target.type === "radio") {
@@ -597,7 +609,13 @@
 
     document.getElementById("btn-prev").textContent = langObj.ui.prev;
     const nextBtn = document.getElementById("btn-next");
-    nextBtn.textContent = (currentPageIdx === langObj.pages.length - 1) ? langObj.ui.submit : langObj.ui.next;
+    const isLastPage = (currentPageIdx === langObj.pages.length - 1);
+    nextBtn.textContent = isLastPage ? langObj.ui.submit : langObj.ui.next;
+
+    // 進入最後一頁時，開始在背景預先載入桌布
+    if (isLastPage) {
+      preloadWallpaper();
+    }
 
     const total = langObj.pages.length;
     const pct = Math.round(((currentPageIdx + 1) / total) * 100);
@@ -628,6 +646,7 @@
   }
 
   function nextStep() {
+    if (isSubmitting) return;
     const pageQuestions = SURVEY_DATA[currentLang].pages[currentPageIdx];
     let allValid = true;
     let firstInvalidEl = null;
@@ -659,6 +678,9 @@
   }
 
   async function submitSurvey() {
+    if (isSubmitting) return;
+    isSubmitting = true;
+
     const langObj = SURVEY_DATA[currentLang];
     const nextBtn = document.getElementById("btn-next");
     nextBtn.disabled = true;
@@ -666,18 +688,20 @@
 
     const payload = { lang: currentLang, ...answers };
 
-    try {
-      if (SCRIPT_URL.startsWith("http")) {
-        await fetch(SCRIPT_URL, {
+    // 啟動背景傳送（keepalive 確保切換頁面或關閉視窗仍持續傳輸），最多等待 1.5 秒即跳轉完成頁，防止現場網路塞車卡住觀眾
+    const postPromise = SCRIPT_URL.startsWith("http")
+      ? fetch(SCRIPT_URL, {
           method: "POST",
           mode: "no-cors",
-          headers: { "Content-Type": "application/json" },
+          keepalive: true,
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify(payload)
-        });
-      }
-    } catch (err) {
-      console.error("Submit error:", err);
-    }
+        }).catch(err => console.error("Submit error:", err))
+      : Promise.resolve();
+
+    const timeoutPromise = new Promise(resolve => setTimeout(resolve, 1500));
+
+    await Promise.race([postPromise, timeoutPromise]);
 
     document.getElementById("step-questions").classList.add("hidden");
     document.getElementById("progress-wrap").style.display = "none";
@@ -687,31 +711,33 @@
     document.getElementById("complete-desc").textContent = langObj.ui.completeDesc;
     document.getElementById("btn-download").textContent = langObj.ui.downloadBtn;
     document.getElementById("save-hint").textContent = langObj.ui.saveHint;
-    document.getElementById("wallpaper-img").src = WALLPAPER_URL;
+    document.getElementById("wallpaper-img").src = cachedBlobUrl || WALLPAPER_URL;
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   async function downloadWallpaper() {
     const btn = document.getElementById("btn-download");
     const originalText = btn.textContent;
-    btn.textContent = currentLang === "日本語" ? "ダウンロード中..." : "下載處理中...";
     btn.disabled = true;
 
     try {
-      const response = await fetch(WALLPAPER_URL);
-      if (!response.ok) throw new Error("Network response was not ok");
-      
-      const blob = await response.blob();
-      const blobUrl = URL.createObjectURL(blob);
-      
+      // 若背景已預載完成，直接秒速觸發下載，完全不消耗額外頻寬
+      let downloadUrl = cachedBlobUrl;
+      if (!downloadUrl) {
+        btn.textContent = currentLang === "日本語" ? "ダウンロード中..." : "下載處理中...";
+        const response = await fetch(WALLPAPER_URL);
+        if (!response.ok) throw new Error("Network error");
+        const blob = await response.blob();
+        downloadUrl = URL.createObjectURL(blob);
+        cachedBlobUrl = downloadUrl;
+      }
+
       const link = document.createElement("a");
-      link.href = blobUrl;
+      link.href = downloadUrl;
       link.download = DOWNLOAD_FILENAME;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
-      
-      setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
     } catch (error) {
       const fallbackLink = document.createElement("a");
       fallbackLink.href = WALLPAPER_URL;
@@ -726,6 +752,7 @@
     }
   }
 
+  // 效能優化的低功耗星光動畫（避免老舊手機發熱卡頓）
   const canvas = document.getElementById("starfield");
   const ctx = canvas.getContext("2d");
   let stars = [];
@@ -738,14 +765,14 @@
 
   function initStars() {
     stars = [];
-    const count = Math.floor((canvas.width * canvas.height) / 6500);
+    const count = Math.min(80, Math.floor((canvas.width * canvas.height) / 8000));
     for (let i = 0; i < count; i++) {
       stars.push({
         x: Math.random() * canvas.width,
         y: Math.random() * canvas.height,
-        radius: Math.random() * 1.6 + 0.3,
+        radius: Math.random() * 1.5 + 0.4,
         alpha: Math.random(),
-        delta: (Math.random() * 0.02 + 0.005) * (Math.random() < 0.5 ? 1 : -1),
+        delta: (Math.random() * 0.015 + 0.005) * (Math.random() < 0.5 ? 1 : -1),
         isGold: Math.random() < 0.25
       });
     }
@@ -753,7 +780,8 @@
 
   function animateStars() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    stars.forEach(s => {
+    for (let i = 0; i < stars.length; i++) {
+      const s = stars[i];
       s.alpha += s.delta;
       if (s.alpha <= 0.1 || s.alpha >= 1) s.delta *= -1;
       ctx.beginPath();
@@ -762,7 +790,7 @@
         ? `rgba(245, 215, 142, ${s.alpha})`
         : `rgba(210, 232, 255, ${s.alpha})`;
       ctx.fill();
-    });
+    }
     requestAnimationFrame(animateStars);
   }
 
